@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Discord Bot Maker</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --green: #3ba55d;
+      --red: #ed4245;
+      --yellow: #faa61a;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --code-bg: #0d1117;
+      --radius: 8px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    header .tagline {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px;
+      width: 100%;
+      flex: 1;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .card h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2 .step {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+      resize: vertical;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea { min-height: 100px; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .feature-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      font-size: 13px;
+    }
+
+    .feature-checkbox:hover { border-color: var(--accent); }
+
+    .feature-checkbox input[type="checkbox"] {
+      width: auto;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-green:hover:not(:disabled) { background: #2d8a4e; }
+
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-red:hover:not(:disabled) { background: #c73438; }
+
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .status-online .status-dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .status-running .status-dot { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .status-starting .status-dot { background: var(--yellow); animation: pulse 1s infinite; }
+    .status-stopped .status-dot, .status-crashed .status-dot, .status-error .status-dot { background: var(--red); }
+    .status-online, .status-running { background: rgba(59,165,93,0.15); color: var(--green); }
+    .status-starting { background: rgba(250,166,26,0.15); color: var(--yellow); }
+    .status-stopped, .status-crashed, .status-error { background: rgba(237,66,69,0.15); color: var(--red); }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    .code-block {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .code-block pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #c9d1d9;
+      max-height: 400px;
+      overflow-y: auto;
+      white-space: pre;
+    }
+
+    .code-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 3px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover { border-color: var(--text-muted); color: var(--text); }
+
+    .logs-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      max-height: 240px;
+      overflow-y: auto;
+      color: #8b949e;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .logs-box .log-stdout { color: #c9d1d9; }
+    .logs-box .log-stderr { color: var(--yellow); }
+    .logs-box .log-error  { color: var(--red); }
+    .logs-box .log-system { color: var(--text-muted); font-style: italic; }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .alert-error { background: rgba(237,66,69,0.15); border: 1px solid rgba(237,66,69,0.4); color: #ff9194; }
+    .alert-success { background: rgba(59,165,93,0.15); border: 1px solid rgba(59,165,93,0.4); color: #57f287; }
+    .alert-info { background: rgba(88,101,242,0.15); border: 1px solid rgba(88,101,242,0.4); color: #a5b4fc; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group:last-child { margin-bottom: 0; }
+
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .bot-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bot-item-info { font-size: 13px; }
+    .bot-item-info .bot-id { font-weight: 600; font-size: 14px; }
+    .bot-item-info .bot-meta { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+    }
+
+    .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+    .explanation-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .token-warning {
+      font-size: 12px;
+      color: var(--yellow);
+      margin-top: 6px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      gap: 0;
+    }
+    .tab {
+      padding: 8px 16px;
+      font-size: 13px;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+    }
+    .tab.active { border-bottom-color: var(--accent); color: var(--text); font-weight: 600; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    #no-bots-msg { color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">&#x1F916; AI Discord Bot Maker</div>
+    <div class="tagline">Describe your bot — AI writes the code &amp; runs it instantly</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="grid">
+
+    <!-- LEFT: Generate -->
+    <div>
+      <div class="card">
+        <h2><span class="step">1</span> Describe Your Bot</h2>
+
+        <div class="form-group">
+          <label for="botDescription">What should your bot do?</label>
+          <textarea id="botDescription" placeholder="e.g. A moderation bot with kick, ban, and mute commands. Also has a !rules command that posts server rules, and a fun /8ball slash command for predictions."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Quick feature presets</label>
+          <div class="features-grid">
+            <label class="feature-checkbox"><input type="checkbox" value="Slash commands (/) for all interactions"> Slash commands</label>
+            <label class="feature-checkbox"><input type="checkbox" value="Welcome message when a new member joins"> Welcome messages</label>
+            <label class="feature-checkbox"><input type="checkbox" value="Role management commands (add/remove roles)"> Role management</label>
+            <label class="feature-checkbox"><input type="checkbox" value="Moderation commands (kick, ban, mute, warn)"> Moderation</label>
+            <label class="feature-checkbox"><input type="checkbox" value="Fun commands (meme, joke, 8ball, coinflip)"> Fun commands</label>
+            <label class="feature-checkbox"><input type="checkbox" value="Music playback commands (play, skip, stop, queue)"> Music player</label>
+            <label class="feature-checkbox"><input type="checkbox" value="Polls and voting system"> Polls &amp; voting</label>
+            <label class="feature-checkbox"><input type="checkbox" value="Auto-responder for keywords"> Auto-responder</label>
+            <label class="feature-checkbox"><input type="checkbox" value="Server info and user info commands"> Server/user info</label>
+            <label class="feature-checkbox"><input type="checkbox" value="Leveling and XP system"> Leveling / XP</label>
+          </div>
+        </div>
+
+        <div id="generateAlert"></div>
+
+        <button class="btn btn-primary" id="generateBtn" onclick="generateBot()">
+          <span id="generateBtnText">&#x2728; Generate Bot Code</span>
+        </button>
+      </div>
+
+      <!-- Generated code -->
+      <div id="codeSection" style="display:none; margin-top:24px;">
+        <div class="card">
+          <h2><span class="step">2</span> Generated Code</h2>
+          <div id="explanationBox" class="explanation-box"></div>
+          <div class="code-block">
+            <div class="code-toolbar">
+              <span>bot.js &mdash; Discord.js v14</span>
+              <button class="copy-btn" onclick="copyCode()">Copy</button>
+            </div>
+            <pre id="generatedCode"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Deploy -->
+    <div>
+      <div class="card">
+        <h2><span class="step">3</span> Run Your Bot</h2>
+
+        <div class="alert alert-info" style="margin-bottom:16px;">
+          Your bot token is used only to start the bot process and is <strong>never stored</strong> to disk or logged.
+        </div>
+
+        <div class="form-group">
+          <label for="botToken">Discord Bot Token</label>
+          <input type="password" id="botToken" placeholder="Paste your Discord bot token here" autocomplete="off" />
+          <div class="token-warning">&#9888;&#xFE0F; Keep your token secret. Never share it publicly.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="botName">Bot name (optional label)</label>
+          <input type="text" id="botName" placeholder="e.g. MyAwesomeBot" />
+        </div>
+
+        <div id="deployAlert"></div>
+
+        <button class="btn btn-primary btn-green" id="deployBtn" onclick="deployBot()" style="background:var(--green);" disabled>
+          <span id="deployBtnText">&#x25B6;&#xFE0F; Start Bot</span>
+        </button>
+      </div>
+
+      <!-- Running bots -->
+      <div class="card" style="margin-top:24px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <h2 style="margin-bottom:0;"><span class="step">&#x2699;&#xFE0F;</span> Running Bots</h2>
+          <button class="btn btn-sm" onclick="refreshBots()" style="background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);">&#x21BB; Refresh</button>
+        </div>
+        <div id="botsList"><p id="no-bots-msg">No bots running.</p></div>
+      </div>
+
+      <!-- Logs panel -->
+      <div id="logsSection" style="display:none; margin-top:24px;">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <h2 style="margin-bottom:0;">&#x1F4DC; Bot Logs</h2>
+            <div class="row">
+              <span id="logsBotId" style="font-size:12px;color:var(--text-muted);"></span>
+              <button class="btn btn-sm" onclick="refreshLogs()" style="background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);">&#x21BB;</button>
+            </div>
+          </div>
+          <div class="logs-box" id="logsBox"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>AI Discord Bot Maker &mdash; Powered by Claude AI &amp; Discord.js v14</footer>
+
+<script>
+  let generatedCode = '';
+  let currentLogsBot = null;
+  let logsInterval = null;
+
+  // ─── Generate ──────────────────────────────────────────────────────────────
+
+  async function generateBot() {
+    const description = document.getElementById('botDescription').value.trim();
+    if (!description) {
+      showAlert('generateAlert', 'error', 'Please describe what you want your bot to do.');
+      return;
+    }
+
+    const features = Array.from(document.querySelectorAll('.feature-checkbox input:checked'))
+      .map(cb => cb.value);
+
+    setLoading('generateBtn', 'generateBtnText', true, 'Generating...');
+    clearAlert('generateAlert');
+
+    try {
+      const res = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ description, features }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Generation failed');
+
+      generatedCode = data.code;
+
+      // Show explanation (strip the code block from the full text)
+      const explanation = data.explanation
+        .replace(/```[\s\S]*?```/g, '')
+        .trim();
+      document.getElementById('explanationBox').textContent = explanation || 'Bot generated successfully.';
+      document.getElementById('generatedCode').textContent = generatedCode;
+      document.getElementById('codeSection').style.display = 'block';
+      document.getElementById('codeSection').scrollIntoView({ behavior: 'smooth' });
+
+      document.getElementById('deployBtn').disabled = false;
+      showAlert('generateAlert', 'success', 'Code generated! Review it below, then add your token to start the bot.');
+    } catch (err) {
+      showAlert('generateAlert', 'error', err.message);
+    } finally {
+      setLoading('generateBtn', 'generateBtnText', false, '&#x2728; Generate Bot Code');
+    }
+  }
+
+  // ─── Deploy ────────────────────────────────────────────────────────────────
+
+  async function deployBot() {
+    const token = document.getElementById('botToken').value.trim();
+    const name = document.getElementById('botName').value.trim();
+
+    if (!token) {
+      showAlert('deployAlert', 'error', 'Please enter your Discord bot token.');
+      return;
+    }
+    if (!generatedCode) {
+      showAlert('deployAlert', 'error', 'Generate bot code first (Step 1).');
+      return;
+    }
+
+    const botId = name
+      ? name.toLowerCase().replace(/[^a-z0-9_-]/g, '_')
+      : `bot_${Date.now()}`;
+
+    setLoading('deployBtn', 'deployBtnText', true, 'Starting...');
+    clearAlert('deployAlert');
+
+    try {
+      const res = await fetch('/api/bots/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, code: generatedCode, botId }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Failed to start bot');
+
+      showAlert('deployAlert', 'success', `Bot "${botId}" started! Check the Running Bots panel.`);
+      document.getElementById('botToken').value = '';
+      refreshBots();
+      viewLogs(data.botId || botId);
+    } catch (err) {
+      showAlert('deployAlert', 'error', err.message);
+    } finally {
+      setLoading('deployBtn', 'deployBtnText', false, '&#x25B6;&#xFE0F; Start Bot');
+    }
+  }
+
+  // ─── Bots list ─────────────────────────────────────────────────────────────
+
+  async function refreshBots() {
+    const res = await fetch('/api/bots');
+    const bots = await res.json();
+    const container = document.getElementById('botsList');
+
+    if (!bots.length) {
+      container.innerHTML = '<p id="no-bots-msg">No bots running.</p>';
+      return;
+    }
+
+    container.innerHTML = bots.map(bot => `
+      <div class="bot-item">
+        <div class="bot-item-info">
+          <div class="bot-id">${escHtml(bot.botId)}</div>
+          <div class="bot-meta">Started: ${new Date(bot.startedAt).toLocaleTimeString()} &bull; ${bot.logCount} log lines</div>
+        </div>
+        <div class="row">
+          <span class="status-badge status-${bot.status}">
+            <span class="status-dot"></span>${bot.status}
+          </span>
+          <button class="btn btn-sm" onclick="viewLogs('${escHtml(bot.botId)}')"
+            style="background:var(--surface);border:1px solid var(--border);color:var(--text);">
+            Logs
+          </button>
+          <button class="btn btn-sm btn-red" onclick="stopBot('${escHtml(bot.botId)}')">Stop</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function stopBot(botId) {
+    await fetch(`/api/bots/${encodeURIComponent(botId)}/stop`, { method: 'POST' });
+    refreshBots();
+    if (currentLogsBot === botId) {
+      clearInterval(logsInterval);
+      logsInterval = null;
+      document.getElementById('logsSection').style.display = 'none';
+    }
+  }
+
+  // ─── Logs ──────────────────────────────────────────────────────────────────
+
+  function viewLogs(botId) {
+    currentLogsBot = botId;
+    document.getElementById('logsSection').style.display = 'block';
+    document.getElementById('logsBotId').textContent = botId;
+    document.getElementById('logsSection').scrollIntoView({ behavior: 'smooth' });
+
+    refreshLogs();
+    if (logsInterval) clearInterval(logsInterval);
+    logsInterval = setInterval(refreshLogs, 2000);
+  }
+
+  async function refreshLogs() {
+    if (!currentLogsBot) return;
+    const res = await fetch(`/api/bots/${encodeURIComponent(currentLogsBot)}/logs`);
+    if (!res.ok) return;
+    const data = await res.json();
+    const box = document.getElementById('logsBox');
+
+    box.innerHTML = data.logs.map(line => {
+      if (line.startsWith('[stderr]')) return `<span class="log-stderr">${escHtml(line)}</span>`;
+      if (line.startsWith('[error]'))  return `<span class="log-error">${escHtml(line)}</span>`;
+      if (line.startsWith('[system]')) return `<span class="log-system">${escHtml(line)}</span>`;
+      return `<span class="log-stdout">${escHtml(line)}</span>`;
+    }).join('\n') || '<span style="color:var(--text-muted)">No logs yet...</span>';
+
+    box.scrollTop = box.scrollHeight;
+  }
+
+  // ─── Helpers ───────────────────────────────────────────────────────────────
+
+  function copyCode() {
+    navigator.clipboard.writeText(generatedCode).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+    });
+  }
+
+  function showAlert(id, type, msg) {
+    document.getElementById(id).innerHTML =
+      `<div class="alert alert-${type}">${escHtml(msg)}</div>`;
+  }
+
+  function clearAlert(id) {
+    document.getElementById(id).innerHTML = '';
+  }
+
+  function setLoading(btnId, textId, loading, text) {
+    const btn = document.getElementById(btnId);
+    const span = document.getElementById(textId);
+    btn.disabled = loading;
+    span.innerHTML = loading ? `<span class="spinner"></span> ${text}` : text;
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Initial load
+  refreshBots();
+</script>
+
+</body>
+</html>
